@@ -9,16 +9,22 @@ using native displayio modules.
 Pinouts are for the 2.4" TFT FeatherWing or Breakout with a Feather M4 or M0.
 """
 
+import sys
+
 import board
 import displayio
+import supervisor
 import terminalio
 from adafruit_display_text import label
 from fourwire import FourWire
 
 import adafruit_ili9341
 
-# Release any resources currently in use for the displays
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 spi = board.SPI()
 tft_cs = board.D9
@@ -26,6 +32,8 @@ tft_dc = board.D10
 
 display_bus = FourWire(spi, command=tft_dc, chip_select=tft_cs, reset=board.D6)
 display = adafruit_ili9341.ILI9341(display_bus, width=320, height=240)
+# Show the REPL and errors on this display.
+supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
