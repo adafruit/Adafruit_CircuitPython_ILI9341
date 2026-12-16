@@ -38,7 +38,8 @@ tft_dc = board.D9
 display_bus = FourWire(spi, command=tft_dc, chip_select=tft_cs)
 display = adafruit_ili9341.ILI9341(display_bus, width=320, height=240)
 # Show the REPL and errors on this display.
-supervisor.runtime.display = display
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
